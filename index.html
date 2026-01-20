@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flow Field Visualization</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <canvas id="flowCanvas"></canvas>
+
+    <!-- Control Panel -->
+    <div id="controlPanel" class="control-panel">
+        <div class="panel-header">
+            <h2>Flow Field Controls</h2>
+            <button id="togglePanel" class="toggle-btn" aria-label="Toggle panel">−</button>
+        </div>
+
+        <div id="panelContent" class="panel-content">
+            <!-- Noise Parameters Section -->
+            <section class="control-section">
+                <h3 class="section-header">
+                    <button class="section-toggle collapsed" data-section="noise">Noise Parameters</button>
+                </h3>
+                <div id="noiseSection" class="section-content collapsed">
+                    <div class="control-group">
+                        <label for="noiseScale">Scale:</label>
+                        <input type="number" id="noiseScaleValue" min="0.001" max="0.02" step="0.001" value="0.005">
+                        <input type="range" id="noiseScale" min="0.001" max="0.02" step="0.001" value="0.005">
+                    </div>
+                    <div class="control-group">
+                        <label for="noiseOctaves">Octaves:</label>
+                        <input type="number" id="noiseOctavesValue" min="1" max="8" step="1" value="4">
+                        <input type="range" id="noiseOctaves" min="1" max="8" step="1" value="4">
+                    </div>
+                    <div class="control-group">
+                        <label for="noiseSeed">Seed:</label>
+                        <div class="seed-control">
+                            <input type="number" id="noiseSeed" value="12345">
+                            <button id="randomizeSeed" class="btn-small">Randomize</button>
+                        </div>
+                    </div>
+                    <div class="control-group">
+                        <label for="minAngle">Min Angle (°):</label>
+                        <input type="number" id="minAngleValue" min="0" max="360" step="15" value="0">
+                        <input type="range" id="minAngle" min="0" max="360" step="15" value="0">
+                    </div>
+                    <div class="control-group">
+                        <label for="maxAngle">Max Angle (°):</label>
+                        <input type="number" id="maxAngleValue" min="0" max="360" step="15" value="360">
+                        <input type="range" id="maxAngle" min="0" max="360" step="15" value="360">
+                    </div>
+                </div>
+            </section>
+
+            <!-- Line Parameters Section -->
+            <section class="control-section">
+                <h3 class="section-header">
+                    <button class="section-toggle collapsed" data-section="lines">Line Parameters</button>
+                </h3>
+                <div id="linesSection" class="section-content collapsed">
+                    <div class="control-group">
+                        <label for="gridRows">Grid Rows:</label>
+                        <input type="number" id="gridRowsValue" min="10" max="100" step="5" value="40">
+                        <input type="range" id="gridRows" min="10" max="100" step="5" value="40">
+                    </div>
+                    <div class="control-group">
+                        <label for="gridCols">Grid Columns:</label>
+                        <input type="number" id="gridColsValue" min="10" max="100" step="5" value="40">
+                        <input type="range" id="gridCols" min="10" max="100" step="5" value="40">
+                    </div>
+                    <div class="control-group">
+                        <label for="lineLength">Line Length:</label>
+                        <input type="number" id="lineLengthValue" min="20" max="200" step="10" value="80">
+                        <input type="range" id="lineLength" min="20" max="200" step="10" value="80">
+                    </div>
+                    <div class="control-group">
+                        <label for="strokeWidth">Stroke Width:</label>
+                        <input type="number" id="strokeWidthValue" min="0.1" max="3" step="0.1" value="0.8">
+                        <input type="range" id="strokeWidth" min="0.1" max="3" step="0.1" value="0.8">
+                    </div>
+                    <div class="control-group">
+                        <label for="gridAlignment">Grid Alignment:</label>
+                        <select id="gridAlignment">
+                            <option value="center">Center (with margins)</option>
+                            <option value="fill">Fill (edge-aligned)</option>
+                            <option value="edges">Edges (perimeter)</option>
+                        </select>
+                    </div>
+                    <div class="control-group">
+                        <label for="gridRandomness">Randomness:</label>
+                        <input type="number" id="gridRandomnessValue" min="0" max="100" step="5" value="0">
+                        <input type="range" id="gridRandomness" min="0" max="100" step="5" value="0">
+                    </div>
+                </div>
+            </section>
+
+            <!-- Canvas Parameters Section -->
+            <section class="control-section">
+                <h3 class="section-header">
+                    <button class="section-toggle collapsed" data-section="canvas">Canvas Parameters</button>
+                </h3>
+                <div id="canvasSection" class="section-content collapsed">
+                    <div class="control-group">
+                        <label for="aspectRatio">Aspect Ratio:</label>
+                        <select id="aspectRatio">
+                            <option value="free">Free (Viewport)</option>
+                            <option value="16:9">16:9 (Landscape)</option>
+                            <option value="9:16">9:16 (Portrait)</option>
+                            <option value="4:3">4:3 (Classic)</option>
+                            <option value="3:4">3:4 (Portrait)</option>
+                            <option value="1:1">1:1 (Square)</option>
+                            <option value="21:9">21:9 (Ultrawide)</option>
+                            <option value="3:2">3:2 (Photo)</option>
+                            <option value="2:3">2:3 (Photo Portrait)</option>
+                            <option value="custom">Custom...</option>
+                        </select>
+                    </div>
+                    <div id="customRatioGroup" class="control-group" style="display: none;">
+                        <label>Custom Ratio:</label>
+                        <div class="custom-ratio-inputs">
+                            <input type="number" id="customWidth" min="1" max="100" value="16" placeholder="W">
+                            <span class="ratio-separator">:</span>
+                            <input type="number" id="customHeight" min="1" max="100" value="9" placeholder="H">
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Attractors Section -->
+            <section class="control-section">
+                <h3 class="section-header">
+                    <button class="section-toggle collapsed" data-section="attractors">Attractors & Repulsors</button>
+                </h3>
+                <div id="attractorsSection" class="section-content collapsed">
+                    <div class="control-group">
+                        <p class="instruction-text">
+                            <strong>Left-click</strong> canvas to add attractor<br>
+                            <strong>Right-click</strong> canvas to add repulsor<br>
+                            <strong>Drag</strong> to reposition<br>
+                            <strong>Double-click</strong> to delete
+                        </p>
+                    </div>
+                    <div class="control-group">
+                        <label>
+                            <input type="checkbox" id="showInfluence" checked>
+                            Show Influence Radius
+                        </label>
+                    </div>
+                    <div class="control-group">
+                        <button id="clearAttractors" class="btn-block">Clear All</button>
+                    </div>
+                    <div id="attractorList" class="attractor-list">
+                        <!-- Attractor items will be added dynamically -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Export Section -->
+            <section class="control-section">
+                <h3 class="section-header">
+                    <button class="section-toggle collapsed" data-section="export">Export</button>
+                </h3>
+                <div id="exportSection" class="section-content collapsed">
+                    <div class="control-group">
+                        <p class="instruction-text">Select contents to include in SVG export:</p>
+                    </div>
+                    <div class="control-group">
+                        <label>
+                            <input type="checkbox" id="exportFlowLines" checked>
+                            Flow Lines
+                        </label>
+                    </div>
+                    <div class="control-group">
+                        <label>
+                            <input type="checkbox" id="exportGrid">
+                            Grid Points
+                        </label>
+                    </div>
+                    <div class="control-group">
+                        <label>
+                            <input type="checkbox" id="exportAttractors">
+                            Attractors/Repulsors
+                        </label>
+                    </div>
+                    <div class="control-group">
+                        <button id="downloadSVG" class="btn-block btn-primary">Download SVG</button>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/noise.js"></script>
+    <script src="js/vectorField.js"></script>
+    <script src="js/attractors.js"></script>
+    <script src="js/renderer.js"></script>
+    <script src="js/export.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>
